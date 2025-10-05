@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: schedule-svc
+  profiles:
+    active: "${SPRING_PROFILES_ACTIVE:local}"
+
+  datasource:
+    url: "jdbc:mysql://${SERVICE_DB_HOST}:${SERVICE_DB_PORT}/schedule_db"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: "${DB_USERNAME}"
+    password: "${DB_PORT}"
+    hikari:
+      connectionTimeout: 30000
+      maxLifetime: 240000
+      maximumPoolSize: 20
+      minimumIdle: 5
+      idleTimeout: 230000
+  jpa:
+    database: mysql
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+
+  cloud:
+    function.definition:
+      schedule-patient-profile-event-consumer;
+      schedule-patient-profile-message-consumer;
+
+    stream:
+      default-binder: rabbit
+
+      kafka:
+        bindings:
+          schedule-patient-profile-event-consumer-in-0:
+            consumer:
+              configuration:
+                auto.offset.reset: latest
+              ack-mode: manual
+
+      bindings:
+        # Kafka producer bindings
+        doctor-profile-event-producer-out:
+          destination: doctor-profile-event
+          content-type: application/json
+
+        # Kafka consumer bindings
+        schedule-patient-profile-event-consumer-in-0:
+          destination: patient-profile-event
+          group: schedule-svc-event-group
+          contentType: application/json
+          binder: kafka
+
+        # RabbitMQ producer bindings
+        schedule-patient-profile-queue-out-0:
+          destination: schedule-patient-profile-queue
+          contentType: application/json
+          binder: rabbit
+
+        # RabbitMQ consumer bindings
+        schedule-patient-profile-message-consumer-in-0:
+          destination: schedule-patient-profile-queue
+          group: schedule-svc-message-group
+          contentType: application/json
+          binder: rabbit
+
+  cloud.name:
+    kafka.topic:
+      patient-profile-topic: patient-profile-event
+    rabbit.queue:
+      patient-profile-queue: schedule-patient-profile-queue
+
+  rabbitmq:
+    virtual-host: schedule-svc

@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: "jdbc:mysql://udpt-dev-db-service:3306/schedule_db"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: "root"
+    password: "root"
+    hikari:
+      connectionTimeout: 10000
+
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: "udpt-dev-kafka-service:9092"
+
+  rabbitmq:
+    host: udpt-dev-rabbitmq-service
+    port: 5672
+    username: "${RABBITMQ_USERNAME}" # must be parsed from pipeline
+    password: "${RABBITMQ_PASSWORD}"
+
+auth:
+  service:
+    url: "http://auth-svc-service:7000"
+
+server:
+  port: 7002

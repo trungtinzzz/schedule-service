@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: "jdbc:mysql://localhost:6002/schedule_db"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: "root"
+    password: "root"
+    hikari:
+      connectionTimeout: 10000
+
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: "localhost:9092"
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: schedule_user
+    password: password123
+
+auth:
+  service:
+    url: "http://localhost:7000"
+
+server:
+  port: 7002

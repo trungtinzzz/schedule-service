@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: schedule-svc-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: schedule-svc
+  template:
+    metadata:
+      labels:
+        app: schedule-svc
+    spec:
+      containers:
+        - name: schedule-svc
+          image: harbor.hospihub.info/udpt/schedule-svc:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7002
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
+            - name: RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: schedule-svc-secret
+                  key: RABBITMQ_USERNAME
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: schedule-svc-secret
+                  key: RABBITMQ_PASSWORD
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "500m"
